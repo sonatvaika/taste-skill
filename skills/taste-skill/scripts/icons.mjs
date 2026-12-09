@@ -499,7 +499,8 @@ async function measureCmd() {
   // itself) goes to .taste-skill/chrome-<name>
   const inProject = (p, name) => {
     const abs = path.resolve(p), rel = path.relative(process.cwd(), abs);
-    const out = !path.isAbsolute(p) && (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel));
+    const inTmp = (d) => { const r = path.relative(d, abs); return r !== '' && !r.startsWith('..') && !path.isAbsolute(r); };
+    const out = (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) && !inTmp(os.tmpdir()) && !(process.env.TASTE_SKILL_TMP && inTmp(path.resolve(process.env.TASTE_SKILL_TMP)));
     if (rel !== '' && !out) return abs;
     const to = path.join(process.cwd(), '.taste-skill', 'chrome-' + name);
     console.error(`${name}: --profile ${p} ${out ? 'leads outside the project folder' : 'is the project folder itself'}; using ${to} (a profile goes in the OS temp folder or the project's .taste-skill folder)`);

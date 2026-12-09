@@ -16,7 +16,7 @@ const OBJECTS = new URL('../objects/', import.meta.url);
 
 export function attachPrint(host, { object, effect, params = {}, palette } = {}) {
   let print = null, last = 0, dead = false, awake = false, loading = null;
-  const mod = () => (loading ??= import(new URL(`${object}/object.js`, OBJECTS).href).catch(e => { console.warn('scenes: no object', object, e); host.classList.add('is-failed'); return null; }));
+  const mod = () => (loading ??= !/^[a-z0-9][a-z0-9-]*$/.test(String(object)) ? Promise.resolve(null).then(() => { console.warn('scenes: bad object id', object); host.classList.add('is-failed'); return null; }) : import(new URL(`${object}/object.js`, OBJECTS).href).catch(e => { console.warn('scenes: no object', object, e); host.classList.add('is-failed'); return null; }));
   function turnTo(deg, force) {
     if (!print) { last = deg; return; }
     if (!force && Math.abs(deg - last) < 0.8) return;

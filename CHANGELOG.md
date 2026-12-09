@@ -4,6 +4,21 @@ All notable changes to taste-skill live here. The repo follows SemVer-ish discip
 
 ---
 
+## 2.5.1-vaika.1 - 2026-12-09
+
+Fork `sonatvaika/taste-skill`, audited before install as a Claude Code plugin (`docs/audit-securite-2026-12-09.md`).
+
+- **Plugin:** `.claude-plugin/plugin.json` added; the marketplace, Codex and `.agents` manifests point at this fork. `claude plugin validate . --strict` passes.
+- **Skill name:** `design-taste-frontend` becomes `taste-skill`, the folder's name (`taste-skill:taste-skill` once installed as a plugin).
+- **Trigger:** the description fires on an explicit request to build, design, redesign or restyle a marketing site or landing page; no longer on "review", app screens, dashboards or mobile apps.
+- **Stop hook:** runs only the `gate.mjs` of the skill itself (`$CLAUDE_SKILL_DIR`, `$CLAUDE_PLUGIN_ROOT`); the fallbacks to `$CLAUDE_PROJECT_DIR/.claude/skills/...` and `~/.claude/skills/...` are gone, so no `gate.mjs` planted in a project or the home folder runs at every stop.
+- **Local servers:** the path checks of `effects.mjs`, `moments.mjs`, `perf.mjs`, `backgrounds/check.mjs` and `consistency.mjs` (shader lint, `pageExists`) require the root plus a separator; a malformed URL answers 400 instead of crashing the server; `consistency.mjs` refuses to serve the home folder or the filesystem root when a page climbs that far with `../` (pass `--root`).
+- **Deletions:** `icons.mjs measure --profile` no longer empties an absolute folder outside the OS temp folder or `$TASTE_SKILL_TMP`; `effects.mjs publish --out` refuses a non-empty folder that is not an earlier publish.
+- **Page modules:** `moments.js`, `scenes.js` and `print.js` load a module only for an id matching `^[a-z0-9][a-z0-9-]*$`, as `fx.js` already did, so a `data-moment="https://..."` cannot import remote code.
+- `effects.mjs` reads `CHROME_PATH` like the other scripts (`CHROME` kept).
+
+---
+
 ## 2.5.1 - 2026-11-07
 
 What a 44-site test of `2.5.0` showed, fixed: builds now iterate until the checker is clean, every page moves a little, products without photographs are shown in photographs, palettes fit the trade, the copy gets a voice of its own, and nothing lies on anything else on a phone. The kit's own page models now pass the checker at 1440 and 390.

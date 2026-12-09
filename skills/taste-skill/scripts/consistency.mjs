@@ -280,8 +280,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync, statSync, createReadStream, readdirSync, unlinkSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
+import { tmpdir, homedir } from 'node:os';
+import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 
@@ -4576,6 +4576,8 @@ else {
   // serve from high enough that the page's ../ references resolve
   const ups = Math.max(0, ...[...readFileSync(file, 'utf8').matchAll(/(?:(?:src|href)\s*=\s*|\bfrom\s*|\bimport\s*\(?\s*|url\(\s*)["']?((?:\.\.\/)+)/g)].map((m) => m[1].length / 3));
   let root = dirname(file); for (let i = 0; i < ups; i++) root = dirname(root);
+  // never serve the home folder or anything above it: a page that climbs that far gets --root or stops
+  { const home = resolve(homedir()); if (!ROOT && (root === parse(root).root || home === root || relative(root, home).split(sep)[0] !== '..')) { console.error(`The page climbs to ${root} with ../; pass --root <folder> to serve a folder above it`); process.exit(2); } }
   if (ROOT) { root = resolve(ROOT); const rel = relative(root, file); if (rel.split(sep)[0] === '..' || isAbsolute(rel)) { console.error(`The page is not inside --root ${root}: ${file}`); process.exit(2); } }
   serveRoot = root;
   server = createServer((req, res) => {
@@ -9202,6 +9204,7 @@ async function pageExists(u) {
     const p = new URL(u);
     if (server && serveRoot) {
       let f = resolve(join(serveRoot, decodeURIComponent(p.pathname)));
+      if (f !== serveRoot && !f.startsWith(serveRoot + sep)) return false;
       if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
       return existsSync(f) || existsSync(f + '.html');
     }
@@ -9737,7 +9740,7 @@ async function shaderLint(GI, base) {
     try {
       const x = new URL(u); if (x.origin !== origin) continue; // a library from a CDN is its own maker's
       let text = null;
-      if (server && serveRoot) { const f = resolve(join(serveRoot, decodeURIComponent(x.pathname))); if (f.startsWith(serveRoot) && existsSync(f) && statSync(f).size < 3e6) text = readFileSync(f, 'utf8'); }
+      if (server && serveRoot) { const f = resolve(join(serveRoot, decodeURIComponent(x.pathname))); if ((f === serveRoot || f.startsWith(serveRoot + sep)) && existsSync(f) && statSync(f).size < 3e6) text = readFileSync(f, 'utf8'); }
       else { const r = await fetch(u); if (r.ok) text = (await r.text()).slice(0, 3e6); }
       if (!text) continue;
       const name = x.pathname.split('/').slice(-2).join('/');

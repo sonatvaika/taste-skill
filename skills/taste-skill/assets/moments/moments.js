@@ -51,6 +51,7 @@ export function mount(el) {
   el.__momentP = (async () => {
     let opts = {};
     try { opts = JSON.parse(el.dataset.momentOpts || '{}'); } catch { console.warn(`moments: bad data-moment-opts on ${id}`); }
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`moments: bad moment id "${id}"`);
     const card = lib.inCard(el);
     const [, mod] = await Promise.all([css(new URL(`${id}/moment.css`, BASE).href), import(new URL(`${id}/moment.js`, BASE).href)]);
     // a moment light enough for a phone says so in its module (export const phone = true: one picture
