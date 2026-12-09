@@ -300,6 +300,7 @@ function walk(dir, base = dir) {
 async function publish(a) {
   const out = path.resolve(a.out && a.out !== true ? a.out : path.join(ROOT, 'publish'));
   if (out === ROOT || out === path.parse(out).root || out.startsWith(path.join(ROOT, 'assets'))) die(`publish: refusing to write into ${out}`);
+  if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(path.join(out, 'files.json'))) die(`publish: ${out} exists and is not an earlier publish (no files.json); pick an empty folder`);
   const ASSETS = path.join(ROOT, 'assets');
   const idx = JSON.parse(fs.readFileSync(INDEX, 'utf8'));
   for (const e of idx.effects) if (!fs.existsSync(path.join(FX, e.id, 'effect.js'))) die(`publish: index.json lists ${e.id} but ${e.id}/effect.js is missing (run: node scripts/effects.mjs index)`);
@@ -372,7 +373,7 @@ function serve(a) {
     let rel;
     try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (_) { res.writeHead(400).end(); return; }
     let file = path.resolve(root, '.' + rel);
-    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) { res.writeHead(404, { 'content-type': 'text/plain' }).end('not found'); return; }
     res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
@@ -384,7 +385,7 @@ function serve(a) {
 /* ------------------------------------------------------------------ chrome (shot, perf) */
 
 function findChrome() {
-  const c = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  const c = [process.env.CHROME_PATH, process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
   const f = c.find(p => fs.existsSync(p));
   if (!f) die('no Chrome found (set CHROME=path)');

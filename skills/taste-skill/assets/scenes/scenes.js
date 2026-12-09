@@ -42,6 +42,7 @@ export async function mount(el) {
   if (!id || el.__scene) return el.__scene || null;
   let opts = {};
   try { opts = JSON.parse(el.dataset.bigSceneOpts || '{}'); } catch { console.warn(`scenes: bad data-big-scene-opts on ${id}`); }
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`scenes: bad scene id "${id}"`);
   el.classList.add('sc');
   await Promise.all([css(new URL('scenes.css', BASE).href), css(new URL(`${id}/scene.css`, BASE).href)]);
   const mod = await import(new URL(`${id}/scene.js`, BASE).href);

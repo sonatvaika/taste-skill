@@ -91,7 +91,7 @@ The photographs are real, found in open archives and credited by the skill ([cre
 ## Install
 
 ```bash
-npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"
+npx skills add https://github.com/sonatvaika/taste-skill --skill "taste-skill"
 ```
 
 That installs the skill with the [`npx skills`](https://github.com/vercel-labs/agent-skills) CLI.
@@ -104,7 +104,7 @@ The skill runs its scripts with **Node 22+** and an installed **Chrome, Edge or 
 Run these inside Claude Code. The skill is namespaced under `taste-skill:`, so it does not collide with your other skills.
 
 ```
-/plugin marketplace add Leonxlnx/taste-skill
+/plugin marketplace add sonatvaika/taste-skill
 /plugin install taste-skill@taste-skill
 ```
 

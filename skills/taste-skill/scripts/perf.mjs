@@ -90,10 +90,10 @@ const GZ = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt']);
 async function serve(root) {
   const cache = new Map();
   const srv = http.createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split('?')[0]);
+    let p; try { p = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); res.end(); return; }
     if (p.endsWith('/')) p += 'index.html';
     const file = path.join(root, p);
-    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
     const ext = path.extname(file).toLowerCase();
     const h = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' };
     let body = fs.readFileSync(file);

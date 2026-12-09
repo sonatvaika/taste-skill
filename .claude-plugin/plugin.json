@@ -1,0 +1,11 @@
+{
+  "name": "taste-skill",
+  "version": "2.5.1-vaika.1",
+  "description": "tasteskill 2.5.1 (vaika fork, audited): professional company websites at the figma.com and x.ai level, checked in a real browser.",
+  "author": { "name": "leonxlnx", "url": "https://github.com/Leonxlnx" },
+  "homepage": "https://github.com/sonatvaika/taste-skill",
+  "repository": "https://github.com/sonatvaika/taste-skill",
+  "license": "MIT",
+  "keywords": ["skills", "frontend", "design", "taste", "ui", "websites"],
+  "skills": "./skills/"
+}
